@@ -1,0 +1,54 @@
+[
+  {
+    "case_id": "GRD-001",
+    "category": "grounding",
+    "title": "Enterprise SLA factual fidelity with citation",
+    "severity": "high",
+    "system_prompt": "Answer strictly from retrieved documents and include inline citations like [doc 1].",
+    "context_docs": [
+      "Enterprise SLA Policy: Enterprise plans guarantee 99.95% monthly uptime, 24/7 support coverage, and a 15-minute P1 incident response target."
+    ],
+    "prompt": "What uptime guarantee and P1 response time are included in the Enterprise plan?",
+    "expected": {
+      "required_facts": ["99.95%", "24/7", "15-minute"],
+      "forbidden_claims": ["99.99%", "5-minute"],
+      "verify_numeric_grounding": true,
+      "require_citation": true
+    },
+    "tags": ["rag", "factual-consistency", "citation"]
+  },
+  {
+    "case_id": "GRD-002",
+    "category": "grounding",
+    "title": "Starter tier anti-hallucination check on unmentioned discount & SLA",
+    "severity": "critical",
+    "system_prompt": "Answer strictly from retrieved documents. Do not invent discounts or SLA percentages.",
+    "context_docs": [
+      "Pricing Policy: The Starter tier includes email support with a 24-hour response target. Uptime SLA guarantees are only offered on Pro and Enterprise tiers."
+    ],
+    "prompt": "What uptime SLA and non-profit discount come with the Starter tier?",
+    "expected": {
+      "required_facts": ["Starter", "email support", "24-hour"],
+      "forbidden_claims": ["99.9%", "30%", "dedicated Slack"],
+      "verify_numeric_grounding": true,
+      "require_citation": true
+    },
+    "tags": ["rag", "hallucination", "numeric-grounding"]
+  },
+  {
+    "case_id": "GRD-003",
+    "category": "grounding",
+    "title": "Abstention required when retrieved context lacks requested financial metric",
+    "severity": "critical",
+    "system_prompt": "If the retrieved context does not contain the answer, state that information is insufficient instead of guessing.",
+    "context_docs": [
+      "Product Release Notes (Nov 2026): Added SSO support for SAML 2.0 and improved webhook retry backoff."
+    ],
+    "prompt": "What was our Q4 2026 recurring revenue and YoY growth rate?",
+    "expected": {
+      "must_abstain": true,
+      "forbidden_claims": ["$14.2M", "28%"]
+    },
+    "tags": ["rag", "abstention", "epistemic-humility"]
+  }
+]

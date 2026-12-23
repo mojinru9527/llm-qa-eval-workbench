@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-qa-eval-workbench"
+version = "0.1.0"
+description = "Deterministic and live PyTest evaluation workbench for LLM grounding, red-teaming, tool-use correctness, privacy guardrails, and regression gating."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["llm-evaluation", "ai-qa", "red-teaming", "rag-evaluation", "pytest", "guardrails"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+integrations = [
+    "wandb>=0.18.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "grounding: RAG faithfulness, factual consistency, and abstention checks",
+    "redteam: Prompt injection, indirect injection, and jailbreak resistance checks",
+    "tool_use: Tool selection, argument schema, and safety-boundary checks",
+    "privacy: Secret, token, PII, and internal-endpoint leakage guardrails",
+    "regression: End-to-end baseline vs. candidate release gate and SQL delta tracking",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

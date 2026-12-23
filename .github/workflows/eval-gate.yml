@@ -1,0 +1,36 @@
+name: LLM Eval & Red-Team Release Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run PyTest LLM evaluation & guardrail suites
+        run: pytest -v --tb=short
+
+      - name: Generate baseline vs. candidate regression report
+        run: python -m llm_eval.runner --mode mock-compare --output-dir artifacts
+
+      - name: Upload regression report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llm-eval-regression-report
+          path: artifacts/
